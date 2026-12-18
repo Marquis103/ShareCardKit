@@ -49,7 +49,9 @@ public struct ShareCardImage: Sendable {
 - **`ShareableContent`** — seven of eight requirements (all but `accentColor`).
 - **`ShareableBreakdownSegment`** — `id`/`label`/`count` (+ `Hashable`/`Identifiable`).
 - **`ShareCardImage`** portable core (above), **`ShareCardSize`** (incl. `.custom`,
-  `socialSet`, `layoutAxis`), **`LayoutAxis`**, **`ShareCardRenderOptions`**.
+  `socialSet`, `layoutAxis`), **`LayoutAxis`**, **`ShareCardRenderOptions`**,
+  **`ShareCardTypeface`** (1.2.0: PostScript names only, Foundation; the server render
+  ignores it and sets its own copy of the host's faces).
 - CG geometry (`CGSize`/`CGFloat`) comes through **Foundation** on every platform;
   `import CoreGraphics` does not resolve off-Darwin, so the geometry-only files import
   Foundation (byte-identical types on Darwin).

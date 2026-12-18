@@ -92,12 +92,14 @@ public final class ShareCardRenderer {
     ) async -> [ShareCardSize: ShareCardImage] {
         await withTaskGroup(of: (ShareCardSize, ShareCardImage?).self) { group in
             let appearance = options.appearance
+            let typeface = options.typeface
             for size in sizes {
                 group.addTask { @MainActor in
                     let view = DefaultShareCardLayout(
                         content: content,
                         size: size,
-                        appearance: appearance
+                        appearance: appearance,
+                        typeface: typeface
                     )
                     let image = await self.capture(view: view, size: size)
                     return (size, image)
@@ -120,7 +122,8 @@ public final class ShareCardRenderer {
         let view = DefaultShareCardLayout(
             content: content,
             size: size,
-            appearance: options.appearance
+            appearance: options.appearance,
+            typeface: options.typeface
         )
         return await capture(view: view, size: size)
     }
