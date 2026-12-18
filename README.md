@@ -75,21 +75,45 @@ The built-in `DefaultShareCardLayout` dispatches on `ShareCardSize.layoutAxis`:
 
 | Axis      | Sizes                          | Composition                                                         |
 |-----------|--------------------------------|---------------------------------------------------------------------|
-| `.wide`   | `.twitter`, `.openGraph`       | Title + subtitle on left ~⅔; breakdown bar + wordmark on right ~⅓.  |
+| `.wide`   | `.twitter`, `.openGraph`       | Title + subtitle on left ~⅔; signature + breakdown bar on right ~⅓. |
 | `.square` | `.square`, `.instagramSquare`  | Stacked: badge → title → subtitle → breakdown chips → status → URL. |
-| `.tall`   | `.instagramStory`              | Top third: badge + title. Middle: breakdown bar + negative space. Bottom third: status + URL + wordmark. |
+| `.tall`   | `.instagramStory`              | Top third: badge + title. Middle: breakdown bar + negative space. Bottom third: status + URL + signature. |
 
 If the default layouts don't fit a specific use, pass your own `View` to `render(_:size:)`. The kit guarantees the output dimensions; the view owns aspect adaptation.
 
-## Light + Dark
+## Dark + Light
 
 ```swift
 let renderer = ShareCardRenderer(
-    options: ShareCardRenderOptions(appearance: .dark, format: .jpeg(quality: 0.92))
+    options: ShareCardRenderOptions(appearance: .light, format: .jpeg(quality: 0.92))
 )
 ```
 
-Default is light — social feeds read it more consistently against varied backgrounds. Dark is available for users who share from a dark UI.
+Default is dark (since 1.2.0; light before). The dark card reads as a standalone object in a feed: a graphite page with ink text. Light is a full peer. The light card carries a 2 pt hairline edge so it keeps its shape on a white feed.
+
+The built-in layouts draw in one palette: graphite and ink, with amber only for the fifth stroke of the signature's mark. Breakdown segments keep the colors your content gives them. The card signs itself with the mark and the `wordmark` string, in ink.
+
+## Typeface
+
+The kit bundles no font. With no typeface the built-in layouts use the system font. To draw your own, register the faces with the system the way your app already does for its UI (`CTFontManagerRegisterFontsForURL`), then pass their PostScript names:
+
+```swift
+let renderer = ShareCardRenderer(
+    options: ShareCardRenderOptions(
+        typeface: ShareCardTypeface(
+            text: [.regular: "InterAyes-Regular", .medium: "InterAyes-Medium",
+                   .semibold: "InterAyes-SemiBold", .bold: "InterAyes-Bold"],
+            display: [.heavy: "InterDisplayAyes-ExtraBold"]
+        )
+    )
+)
+```
+
+- **`text`** sets every run except the title and the wordmark.
+- **`display`** sets those two, both at `.heavy`.
+- **Missing weights.** A display weight the typeface leaves out falls back to the text cut at that weight. A weight neither cut names falls back to the system font.
+- **Unregistered names.** A name the system has not registered also draws the system font, without any error, so register the faces before the first render.
+- **Your own views.** Views you pass to `render(_:size:)` set their own type and ignore the typeface.
 
 ## Output
 
@@ -97,7 +121,7 @@ Default is light — social feeds read it more consistently against varied backg
 
 ## Snapshot tests
 
-The kit's own test target validates the default layouts at every size × Light/Dark with `swift-snapshot-testing`. Run via Xcode against an iOS Simulator. Reference PNGs live under `Tests/ShareCardKitTests/__Snapshots__/` and are committed to the repo; rerun with `isRecording = true` (or delete the offending PNG) to regenerate after an intentional layout change.
+The kit's own test target validates the default layouts at every size × Light/Dark with `swift-snapshot-testing`. Those references use the system font. Two more draw with a host typeface (Avenir Next, which iOS ships), which shows that the typeface reaches every run. Run via Xcode against an iOS Simulator. Reference PNGs live under `Tests/ShareCardKitTests/__Snapshots__/` and are committed to the repo; rerun with `isRecording = true` (or delete the offending PNG) to regenerate after an intentional layout change.
 
 ## License
 

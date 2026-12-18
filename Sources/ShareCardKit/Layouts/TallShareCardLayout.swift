@@ -32,7 +32,8 @@ struct TallShareCardLayout<Content: ShareableContent>: View {
                 }
 
                 Text(content.title)
-                    .font(.system(size: style.titleSize, weight: .bold))
+                    .font(style.font(style.titleSize, .heavy, display: true))
+                    .tracking(style.titleSize * -0.03)
                     .foregroundStyle(style.titleColor)
                     .lineSpacing(style.titleSize * 0.06)
                     .lineLimit(5)
@@ -42,7 +43,7 @@ struct TallShareCardLayout<Content: ShareableContent>: View {
 
                 if let subtitle = content.subtitle, !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(.system(size: style.subtitleSize, weight: .medium))
+                        .font(style.font(style.subtitleSize, .medium))
                         .foregroundStyle(style.bodyColor)
                         .lineLimit(3)
                 }
@@ -68,7 +69,8 @@ struct TallShareCardLayout<Content: ShareableContent>: View {
                                     .fill(segment.color)
                                     .frame(width: style.subtitleSize * 0.6, height: style.subtitleSize * 0.6)
                                 Text("\(segment.count) \(segment.label)")
-                                    .font(.system(size: style.subtitleSize * 0.9, weight: .semibold, design: .monospaced))
+                                    .font(style.font(style.subtitleSize * 0.9, .semibold))
+                                    .monospacedDigit()
                                     .foregroundStyle(style.bodyColor)
                             }
                         }
@@ -84,7 +86,7 @@ struct TallShareCardLayout<Content: ShareableContent>: View {
             VStack(alignment: .leading, spacing: style.segmentSpacing) {
                 if let statusLine = content.statusLine, !statusLine.isEmpty {
                     Text(statusLine)
-                        .font(.system(size: style.statusSize, weight: .regular))
+                        .font(style.font(style.statusSize, .regular))
                         .foregroundStyle(style.mutedColor)
                         .lineLimit(3)
                 }
