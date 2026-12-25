@@ -29,7 +29,8 @@ struct SquareShareCardLayout<Content: ShareableContent>: View {
             }
 
             Text(content.title)
-                .font(.system(size: style.titleSize, weight: .bold))
+                .font(style.font(style.titleSize, .heavy, display: true))
+                    .tracking(style.titleSize * -0.03)
                 .foregroundStyle(style.titleColor)
                 .lineSpacing(style.titleSize * 0.06)
                 .lineLimit(4)
@@ -39,7 +40,7 @@ struct SquareShareCardLayout<Content: ShareableContent>: View {
 
             if let subtitle = content.subtitle, !subtitle.isEmpty {
                 Text(subtitle)
-                    .font(.system(size: style.subtitleSize, weight: .medium))
+                    .font(style.font(style.subtitleSize, .medium))
                     .foregroundStyle(style.bodyColor)
                     .lineLimit(2)
             }
@@ -55,7 +56,7 @@ struct SquareShareCardLayout<Content: ShareableContent>: View {
 
             if let statusLine = content.statusLine, !statusLine.isEmpty {
                 Text(statusLine)
-                    .font(.system(size: style.statusSize, weight: .regular))
+                    .font(style.font(style.statusSize, .regular))
                     .foregroundStyle(style.mutedColor)
                     .lineLimit(3)
                     .padding(.top, style.segmentSpacing * 0.5)

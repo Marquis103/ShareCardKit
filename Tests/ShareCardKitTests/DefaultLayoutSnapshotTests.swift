@@ -9,9 +9,10 @@
 import SnapshotTesting
 import SwiftUI
 import Testing
+import UIKit
 @testable import ShareCardKit
 
-@Suite("DefaultShareCardLayout snapshots — 5 sizes × Light/Dark")
+@Suite("DefaultShareCardLayout snapshots — 5 sizes × Light/Dark, plus the host typeface")
 @MainActor
 struct DefaultLayoutSnapshotTests {
 
@@ -69,11 +70,45 @@ struct DefaultLayoutSnapshotTests {
         assertLayoutSnapshot(size: .instagramStory, appearance: .dark)
     }
 
+    // MARK: - Host typeface
+
+    /// A face iOS ships, standing in for a host's registered font: every run
+    /// (badge, title, sponsor, chips, status, URL, the signature's word) must
+    /// change face, which the system-font references above cannot show.
+    static let hostTypeface = ShareCardTypeface(
+        text: [
+            .regular: "AvenirNext-Regular",
+            .medium: "AvenirNext-Medium",
+            .semibold: "AvenirNext-DemiBold",
+            .bold: "AvenirNext-Bold"
+        ],
+        display: [.heavy: "AvenirNext-Heavy"]
+    )
+
+    @Test("Every face the stand-in typeface names is installed on the simulator")
+    func hostTypefaceIsInstalled() {
+        let names = Array(Self.hostTypeface.text.values) + Array(Self.hostTypeface.display.values)
+        for name in names {
+            #expect(UIFont(name: name, size: 12) != nil, "\(name) is not installed; the snapshot would silently draw the system font")
+        }
+    }
+
+    @Test("Host typeface · Dark · Square (1200×1200)")
+    func typefaceDarkSquare() {
+        assertLayoutSnapshot(size: .square, appearance: .dark, typeface: Self.hostTypeface)
+    }
+
+    @Test("Host typeface · Light · Twitter (1200×675)")
+    func typefaceLightTwitter() {
+        assertLayoutSnapshot(size: .twitter, appearance: .light, typeface: Self.hostTypeface)
+    }
+
     // MARK: - Helper
 
     private func assertLayoutSnapshot(
         size: ShareCardSize,
         appearance: ShareCardRenderOptions.Appearance,
+        typeface: ShareCardTypeface? = nil,
         fileID: StaticString = #fileID,
         filePath: StaticString = #filePath,
         testName: String = #function,
@@ -83,7 +118,8 @@ struct DefaultLayoutSnapshotTests {
         let view = DefaultShareCardLayout(
             content: MockShareableContent.canonical,
             size: size,
-            appearance: appearance
+            appearance: appearance,
+            typeface: typeface
         )
         .frame(width: size.dimensions.width, height: size.dimensions.height)
 

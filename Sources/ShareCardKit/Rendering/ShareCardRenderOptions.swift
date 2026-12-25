@@ -12,8 +12,9 @@ import Foundation
 // MARK: - ShareCardRenderOptions
 
 /// Renderer-wide knobs. Defaults are tuned for social feeds:
-/// light appearance (reads consistently against varied feed backgrounds)
-/// and PNG output (sharper for text-heavy cards; no JPEG ringing).
+/// dark appearance (the card reads as a standalone object in a feed, and the
+/// host app's identity leads with dark), PNG output (sharper for text-heavy
+/// cards; no JPEG ringing) and the system font until the host supplies its own.
 public struct ShareCardRenderOptions: Sendable, Equatable {
 
     public enum Appearance: Sendable, Equatable {
@@ -34,8 +35,17 @@ public struct ShareCardRenderOptions: Sendable, Equatable {
     public var appearance: Appearance
     public var format: Format
 
-    public init(appearance: Appearance = .light, format: Format = .png) {
+    /// The faces the built-in layouts set their text in; `nil` sets the system font.
+    /// Views passed to `render(_:size:)` own their own type and ignore it.
+    public var typeface: ShareCardTypeface?
+
+    public init(
+        appearance: Appearance = .dark,
+        format: Format = .png,
+        typeface: ShareCardTypeface? = nil
+    ) {
         self.appearance = appearance
         self.format = format
+        self.typeface = typeface
     }
 }

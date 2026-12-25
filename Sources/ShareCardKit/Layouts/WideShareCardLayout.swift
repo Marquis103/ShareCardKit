@@ -14,7 +14,7 @@ import SwiftUI
 // MARK: - WideShareCardLayout
 
 /// 16:9 / OG layout. Title + subtitle dominate the left ~⅔. Breakdown bar
-/// and wordmark anchor the right ~⅓ so the card stays scannable in feed
+/// and signature anchor the right ~⅓ so the card stays scannable in feed
 /// previews where only the leading edge is visible above the fold.
 struct WideShareCardLayout<Content: ShareableContent>: View {
 
@@ -30,7 +30,8 @@ struct WideShareCardLayout<Content: ShareableContent>: View {
                 }
 
                 Text(content.title)
-                    .font(.system(size: style.titleSize, weight: .bold, design: .default))
+                    .font(style.font(style.titleSize, .heavy, display: true))
+                    .tracking(style.titleSize * -0.03)
                     .foregroundStyle(style.titleColor)
                     .lineSpacing(style.titleSize * 0.06)
                     .lineLimit(3)
@@ -40,14 +41,14 @@ struct WideShareCardLayout<Content: ShareableContent>: View {
 
                 if let subtitle = content.subtitle, !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(.system(size: style.subtitleSize, weight: .medium))
+                        .font(style.font(style.subtitleSize, .medium))
                         .foregroundStyle(style.bodyColor)
                         .lineLimit(2)
                 }
 
                 if let statusLine = content.statusLine, !statusLine.isEmpty {
                     Text(statusLine)
-                        .font(.system(size: style.statusSize, weight: .regular))
+                        .font(style.font(style.statusSize, .regular))
                         .foregroundStyle(style.mutedColor)
                         .lineLimit(2)
                         .padding(.top, style.segmentSpacing * 0.5)
@@ -68,10 +69,7 @@ struct WideShareCardLayout<Content: ShareableContent>: View {
 
             VStack(alignment: .trailing, spacing: style.segmentSpacing) {
                 if let wordmark = content.wordmark, !wordmark.isEmpty {
-                    Text(wordmark)
-                        .font(.system(size: style.titleSize * 0.45, weight: .black))
-                        .foregroundStyle(style.accent)
-                        .tracking(style.titleSize * 0.02)
+                    ShareCardSignature(wordmark: wordmark, size: style.titleSize * 0.45, style: style)
                 }
 
                 Spacer(minLength: 0)
@@ -88,10 +86,11 @@ struct WideShareCardLayout<Content: ShareableContent>: View {
                         ForEach(content.breakdownSegments) { segment in
                             HStack(spacing: style.segmentSpacing * 0.4) {
                                 Text("\(segment.count)")
-                                    .font(.system(size: style.subtitleSize * 0.85, weight: .semibold, design: .monospaced))
+                                    .font(style.font(style.subtitleSize * 0.85, .semibold))
+                                    .monospacedDigit()
                                     .foregroundStyle(style.titleColor)
                                 Text(segment.label)
-                                    .font(.system(size: style.subtitleSize * 0.85, weight: .bold, design: .monospaced))
+                                    .font(style.font(style.subtitleSize * 0.85, .bold))
                                     .foregroundStyle(segment.color)
                             }
                         }
